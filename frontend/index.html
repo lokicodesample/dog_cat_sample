@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 2 — Cat vs Dog Classifier</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1b2430;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --cat: #7c3aed;
+      --dog: #0d9488;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: -0.02em;
+    }
+
+    .title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.err { background: var(--err); }
+
+    .docs-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .docs-link:hover { background: #dbeafe; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+    }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: #f8fafc;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .dropzone .icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .dropzone p { margin: 4px 0; color: var(--muted); font-size: 0.9rem; }
+    .dropzone strong { color: var(--primary); }
+
+    .preview-wrap {
+      margin-top: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      background: #f8fafc;
+    }
+
+    .file-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      margin-top: 16px;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+      background: var(--primary);
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .samples-section {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .samples-section p {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .sample-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sample-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .sample-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: var(--muted);
+      padding: 46px 12px;
+      font-size: 0.95rem;
+    }
+
+    .result { display: none; }
+
+    .prediction-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-radius: 12px;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .prediction-pill.cat { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+    .prediction-pill.dog { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+
+    .pred-label {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .pred-conf {
+      text-align: right;
+    }
+
+    .pred-conf span {
+      display: block;
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .pred-conf strong {
+      font-size: 1.35rem;
+    }
+
+    .warn-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 0.85rem;
+    }
+
+    .prob-row { margin-bottom: 14px; }
+
+    .prob-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .bar-fill.cat { background: var(--cat); }
+    .bar-fill.dog { background: var(--dog); }
+
+    .meta-grid {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .meta-item span {
+      display: block;
+      color: var(--muted);
+    }
+
+    .meta-item strong {
+      font-size: 0.9rem;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.86rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 26px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <h1>🐱 vs 🐶 Cat vs Dog Classifier</h1>
+        <p>Project 2 — Simple Computer Vision Demo (Manual Dataset → ResNet-18 → FastAPI)</p>
+      </div>
+      <div class="header-right">
+        <span class="badge" id="statusBadge">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Checking server...</span>
+        </span>
+        <a class="docs-link" href="/docs" target="_blank">API Docs (/docs)</a>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Upload Card -->
+      <section class="card">
+        <h2>1. Choose an Image</h2>
+        <div class="dropzone" id="dropzone">
+          <div class="icon">📷</div>
+          <p><strong>Click to browse</strong> or drag &amp; drop an image here</p>
+          <p>Supports JPG, PNG, WEBP (max 10 MB)</p>
+          <input type="file" id="fileInput" accept="image/*" hidden />
+        </div>
+
+        <div class="preview-wrap" id="previewWrap">
+          <img id="previewImg" alt="Selected image preview" />
+          <div class="file-meta" id="fileMeta"></div>
+        </div>
+
+        <button class="btn" id="predictBtn" disabled>Classify Image</button>
+        <div class="error-box" id="errorBox"></div>
+
+        <div class="samples-section" id="samplesSection">
+          <p>Or try a sample image:</p>
+          <div class="sample-list" id="sampleList"></div>
+        </div>
+      </section>
+
+      <!-- Result Card -->
+      <section class="card">
+        <h2>2. Model Prediction</h2>
+
+        <div class="placeholder" id="placeholder">
+          Upload a Cat or Dog photo on the left and click <strong>Classify Image</strong> to see the prediction and confidence scores.
+        </div>
+
+        <div class="result" id="resultBox">
+          <div class="prediction-pill" id="predPill">
+            <div class="pred-label" id="predLabel">—</div>
+            <div class="pred-conf">
+              <span>Confidence</span>
+              <strong id="predConf">—</strong>
+            </div>
+          </div>
+
+          <div class="warn-box" id="warnBox">
+            <strong>Low confidence:</strong> The model is unsure (&lt; 70%). Remember, a Cat/Dog model always picks one of those two classes — even if you upload a car or another animal!
+          </div>
+
+          <div class="prob-row">
+            <div class="prob-header">
+              <span>🐱 Cat</span>
+              <span id="catPct">0%</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill cat" id="catBar"></div>
+            </div>
+          </div>
+
+          <div class="prob-row">
+            <div class="prob-header">
+              <span>🐶 Dog</span>
+              <span id="dogPct">0%</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill dog" id="dogBar"></div>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <span>Latency</span>
+              <strong id="metaLatency">—</strong>
+            </div>
+            <div class="meta-item">
+              <span>Image Size</span>
+              <strong id="metaSize">—</strong>
+            </div>
+            <div class="meta-item">
+              <span>Model Version</span>
+              <strong id="metaVersion">—</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Tip: Open <code>/health</code> to verify model status, or test from terminal with <code>curl.exe -X POST http://127.0.0.1:8000/predict -F "file=@cat.jpg"</code>.
+    </footer>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImg = document.getElementById("previewImg");
+    const fileMeta = document.getElementById("fileMeta");
+    const predictBtn = document.getElementById("predictBtn");
+    const errorBox = document.getElementById("errorBox");
+
+    const placeholder = document.getElementById("placeholder");
+    const resultBox = document.getElementById("resultBox");
+    const predPill = document.getElementById("predPill");
+    const predLabel = document.getElementById("predLabel");
+    const predConf = document.getElementById("predConf");
+    const warnBox = document.getElementById("warnBox");
+    const catPct = document.getElementById("catPct");
+    const dogPct = document.getElementById("dogPct");
+    const catBar = document.getElementById("catBar");
+    const dogBar = document.getElementById("dogBar");
+    const metaLatency = document.getElementById("metaLatency");
+    const metaSize = document.getElementById("metaSize");
+    const metaVersion = document.getElementById("metaVersion");
+
+    let selectedFile = null;
+    let modelReady = false;
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.style.display = "none";
+    }
+
+    function setFile(file) {
+      clearError();
+      selectedFile = file;
+      const url = URL.createObjectURL(file);
+      previewImg.src = url;
+      previewWrap.style.display = "flex";
+      const kb = (file.size / 1024).toFixed(1);
+      fileMeta.textContent = `${file.name} (${kb} KB)`;
+      predictBtn.disabled = !modelReady;
+    }
+
+    async function checkHealth() {
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        if (data.model_loaded) {
+          modelReady = true;
+          dot.className = "dot ok";
+          text.textContent = `Model Ready (${data.device})`;
+          if (selectedFile) predictBtn.disabled = false;
+        } else {
+          modelReady = false;
+          dot.className = "dot warn";
+          text.textContent = "Model Not Trained Yet";
+          showError("Run notebooks/01_cat_vs_dog.ipynb first to create artifacts/cat_dog_model.pt.");
+        }
+      } catch (err) {
+        dot.className = "dot err";
+        text.textContent = "Server Offline";
+      }
+    }
+
+    async function loadSamples() {
+      try {
+        const res = await fetch("/samples");
+        const data = await res.json();
+        if (!data.samples || data.samples.length === 0) return;
+        const section = document.getElementById("samplesSection");
+        const list = document.getElementById("sampleList");
+        section.style.display = "block";
+        data.samples.forEach((name) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sample-btn";
+          btn.textContent = name;
+          btn.addEventListener("click", async () => {
+            try {
+              const r = await fetch(`/samples/${encodeURIComponent(name)}`);
+              const blob = await r.blob();
+              const file = new File([blob], name, { type: blob.type || "image/jpeg" });
+              setFile(file);
+            } catch (e) {
+              showError("Failed to load sample image.");
+            }
+          });
+          list.appendChild(btn);
+        });
+      } catch (_) {}
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) setFile(e.target.files[0]);
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        setFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    predictBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      clearError();
+      predictBtn.disabled = true;
+      predictBtn.textContent = "Classifying...";
+
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      try {
+        const res = await fetch("/predict", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Prediction failed.");
+        }
+
+        const isCat = data.predicted_class.toLowerCase() === "cat";
+        const catP = ((data.probabilities.Cat ?? 0) * 100);
+        const dogP = ((data.probabilities.Dog ?? 0) * 100);
+
+        placeholder.style.display = "none";
+        resultBox.style.display = "block";
+
+        predPill.className = `prediction-pill ${isCat ? "cat" : "dog"}`;
+        predLabel.textContent = `${isCat ? "🐱" : "🐶"} ${data.predicted_class}`;
+        predConf.textContent = `${(data.confidence * 100).toFixed(1)}%`;
+        warnBox.style.display = data.needs_review ? "block" : "none";
+
+        catPct.textContent = `${catP.toFixed(1)}%`;
+        dogPct.textContent = `${dogP.toFixed(1)}%`;
+        catBar.style.width = `${catP}%`;
+        dogBar.style.width = `${dogP}%`;
+
+        metaLatency.textContent = `${data.latency_ms} ms`;
+        metaSize.textContent = `${data.image_width} × ${data.image_height}`;
+        metaVersion.textContent = `v${data.model_version}`;
+      } catch (err) {
+        showError(err.message || "Could not reach /predict.");
+      } finally {
+        predictBtn.disabled = !modelReady;
+        predictBtn.textContent = "Classify Image";
+      }
+    });
+
+    checkHealth();
+    loadSamples();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Raw manually downloaded dataset (large — do not commit to GitHub)
+PetImages/
+
+# Jupyter & Python cache
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment & IDE files
+.env
+.vscode/
+.idea/
+
+# Keep artifacts folder tracked; uncomment below if you do NOT want to push model weights
+# artifacts/*
+# !artifacts/.gitkeep
